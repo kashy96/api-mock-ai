@@ -58,6 +58,8 @@ docs/                 MkDocs documentation
 
 ## Releasing (maintainers)
 
+See [RELEASING.md](RELEASING.md) for the full step-by-step guide and checklist. In short:
+
 1. Update `__version__` in `src/api_mock_ai/__init__.py` and `CHANGELOG.md`.
-2. Commit, tag `vX.Y.Z`, and publish a GitHub release.
-3. The `publish` workflow builds the package and uploads it to PyPI.
+2. Commit and push, and wait for CI to pass.
+3. Publish a GitHub release with tag `vX.Y.Z`; the `publish` workflow uploads it to PyPI.

@@ -408,8 +408,10 @@ Current limitations (contributions welcome):
 - Data lives in memory; it resets on restart.
 - Non-JSON bodies (XML, form data, file uploads) are accepted but not validated.
 
-Planned: external `$ref`s, persisting data to a file, response examples as hints, webhooks,
-a GitHub Action, and a small benchmark of data realism against other mock tools.
+Coming next: spec examples as hints, `pattern` support, external `$ref`s, `--watch`,
+`--persist`, and more country packs. Later: authentication simulation, scenarios, proxy
+mode for partially built backends, record and replay, webhooks, a GitHub Action and an npm
+wrapper. See the full [roadmap](https://github.com/kashy96/api-mock-ai/blob/main/docs/roadmap.md).
 
 ## Development
 
