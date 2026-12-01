@@ -3,8 +3,8 @@
 **Realistic, stateful mock APIs from any OpenAPI spec, powered by Faker or LLMs.**
 
 [![CI](https://github.com/kashy96/api-mock-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/kashy96/api-mock-ai/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/pypi/v/api-mock-ai.svg)](https://pypi.org/project/api-mock-ai/)
-[![Python](https://img.shields.io/pypi/pyversions/api-mock-ai.svg)](https://pypi.org/project/api-mock-ai/)
+[![PyPI](https://img.shields.io/pypi/v/api-mock-ai.svg?cacheSeconds=3600)](https://pypi.org/project/api-mock-ai/)
+[![Python](https://img.shields.io/pypi/pyversions/api-mock-ai.svg?cacheSeconds=3600)](https://pypi.org/project/api-mock-ai/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://github.com/kashy96/api-mock-ai/blob/main/LICENSE)
 
 Frontend developers often wait for the backend. Mock servers help, but most of them
