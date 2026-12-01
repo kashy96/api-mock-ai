@@ -1,0 +1,446 @@
+openapi: 3.0.3
+info:
+  title: Nova Digital Bank API
+  version: 1.4.0
+  description: |
+    A retail banking API used to demonstrate **api-mock-ai** with country data packs.
+
+    Run it with a country or region to get matching banks, IBAN/IFSC codes, phone formats,
+    currency and price levels:
+
+    - `api-mock-ai serve examples/banking.yaml --locale pk` (Pakistan, PKR)
+    - `api-mock-ai serve examples/banking.yaml --locale in` (India, INR)
+    - `api-mock-ai serve examples/banking.yaml --locale eu` (euro area, EUR)
+servers:
+  - url: http://localhost:8000/v1
+tags:
+  - name: Auth
+    description: Sign in and get an access token.
+  - name: Customers
+    description: People who bank with us.
+  - name: Accounts
+    description: Savings and current accounts, with their transactions.
+  - name: Cards
+    description: Debit cards linked to accounts.
+  - name: Beneficiaries
+    description: Saved payees for transfers.
+  - name: Market data
+    description: Reference data such as exchange rates.
+security:
+  - bearerAuth: []
+paths:
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Sign in
+      description: Exchange credentials for a short-lived access token.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: { type: string }
+                password: { type: string, format: password }
+      responses:
+        "200":
+          description: Signed in
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  accessToken: { type: string }
+                  tokenType: { type: string, enum: [Bearer] }
+                  expiresIn: { type: integer, minimum: 300, maximum: 3600 }
+        "401":
+          description: Wrong username or password
+  /customers:
+    get:
+      tags: [Customers]
+      summary: List customers
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: per_page, in: query, schema: { type: integer, maximum: 100 } }
+        - { name: kycStatus, in: query, schema: { $ref: "#/components/schemas/KycStatus" } }
+        - { name: q, in: query, description: Search by name, email or city, schema: { type: string } }
+      responses:
+        "200":
+          description: A page of customers
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/Customer" }
+                  meta: { $ref: "#/components/schemas/PageMeta" }
+    post:
+      tags: [Customers]
+      summary: Onboard a customer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Customer" }
+      responses:
+        "201":
+          description: Customer created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Customer" }
+        "422":
+          description: Invalid customer data
+  /customers/{customerId}:
+    parameters:
+      - { name: customerId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Customers]
+      summary: Get a customer
+      responses:
+        "200":
+          description: The customer
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Customer" }
+        "404":
+          description: Not found
+    patch:
+      tags: [Customers]
+      summary: Update a customer
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Customer" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Customer" }
+    delete:
+      tags: [Customers]
+      summary: Close a customer relationship
+      responses:
+        "204": { description: Deleted }
+  /accounts:
+    get:
+      tags: [Accounts]
+      summary: List accounts
+      parameters:
+        - { name: customerId, in: query, schema: { type: string, format: uuid } }
+        - { name: status, in: query, schema: { $ref: "#/components/schemas/AccountStatus" } }
+        - { name: sort, in: query, description: "e.g. -balance", schema: { type: string } }
+      responses:
+        "200":
+          description: Accounts
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Account" }
+    post:
+      tags: [Accounts]
+      summary: Open an account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Account" }
+      responses:
+        "201":
+          description: Account opened
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Account" }
+  /accounts/{accountId}:
+    parameters:
+      - { name: accountId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Accounts]
+      summary: Get an account
+      responses:
+        "200":
+          description: The account
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Account" }
+        "404":
+          description: Not found
+    patch:
+      tags: [Accounts]
+      summary: Update account status
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status: { $ref: "#/components/schemas/AccountStatus" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Account" }
+  /accounts/{accountId}/balance:
+    get:
+      tags: [Accounts]
+      summary: Current balance
+      parameters:
+        - { name: accountId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Balance
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  available: { type: number, minimum: 0 }
+                  ledger: { type: number, minimum: 0 }
+                  currency: { type: string }
+                  asOf: { type: string, format: date-time }
+  /accounts/{accountId}/transactions:
+    parameters:
+      - { name: accountId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Accounts]
+      summary: Account statement
+      parameters:
+        - { name: type, in: query, schema: { type: string, enum: [debit, credit] } }
+        - { name: limit, in: query, schema: { type: integer } }
+        - { name: offset, in: query, schema: { type: integer } }
+      responses:
+        "200":
+          description: Transactions, newest first
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/Transaction" }
+                  total: { type: integer }
+                  limit: { type: integer }
+                  offset: { type: integer }
+                  hasMore: { type: boolean }
+    post:
+      tags: [Accounts]
+      summary: Make a transfer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TransferRequest" }
+      responses:
+        "201":
+          description: Transfer created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Transaction" }
+  /accounts/{accountId}/transactions/{transactionId}:
+    get:
+      tags: [Accounts]
+      summary: One transaction
+      parameters:
+        - { name: accountId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: transactionId, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: The transaction
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Transaction" }
+  /cards:
+    get:
+      tags: [Cards]
+      summary: List cards
+      responses:
+        "200":
+          description: Cards
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Card" }
+  /cards/{cardId}:
+    parameters:
+      - { name: cardId, in: path, required: true, schema: { type: integer } }
+    get:
+      tags: [Cards]
+      summary: Get a card
+      responses:
+        "200":
+          description: The card
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Card" }
+    patch:
+      tags: [Cards]
+      summary: Freeze or unfreeze a card
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status: { type: string, enum: [active, frozen] }
+                dailyLimit: { type: number, minimum: 0 }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Card" }
+  /beneficiaries:
+    get:
+      tags: [Beneficiaries]
+      summary: Saved payees
+      responses:
+        "200":
+          description: Beneficiaries
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Beneficiary" }
+    post:
+      tags: [Beneficiaries]
+      summary: Add a payee
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Beneficiary" }
+      responses:
+        "201":
+          description: Added
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Beneficiary" }
+  /beneficiaries/{beneficiaryId}:
+    delete:
+      tags: [Beneficiaries]
+      summary: Remove a payee
+      parameters:
+        - { name: beneficiaryId, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204": { description: Removed }
+  /exchange-rates:
+    get:
+      tags: [Market data]
+      summary: Today's exchange rates
+      security: []
+      responses:
+        "200":
+          description: Rates against the base currency
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  base: { type: string, enum: [USD] }
+                  date: { type: string, format: date }
+                  rates:
+                    type: object
+                    properties:
+                      EUR: { type: number, minimum: 0.85, maximum: 0.95 }
+                      GBP: { type: number, minimum: 0.74, maximum: 0.82 }
+                      PKR: { type: number, minimum: 275, maximum: 290 }
+                      INR: { type: number, minimum: 82, maximum: 88 }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    KycStatus:
+      type: string
+      enum: [verified, pending, rejected]
+    AccountStatus:
+      type: string
+      enum: [active, dormant, frozen]
+    PageMeta:
+      type: object
+      properties:
+        total: { type: integer }
+        page: { type: integer }
+        per_page: { type: integer }
+        total_pages: { type: integer }
+    Customer:
+      type: object
+      required: [firstName, lastName, email, phone]
+      properties:
+        id: { type: string, format: uuid, readOnly: true }
+        firstName: { type: string, minLength: 1 }
+        lastName: { type: string, minLength: 1 }
+        email: { type: string, format: email }
+        phone: { type: string }
+        dateOfBirth: { type: string, format: date }
+        city: { type: string }
+        country: { type: string }
+        kycStatus: { $ref: "#/components/schemas/KycStatus" }
+        createdAt: { type: string, format: date-time, readOnly: true }
+    Account:
+      type: object
+      required: [customerId, type, currency]
+      properties:
+        id: { type: string, format: uuid, readOnly: true }
+        customerId: { type: string, format: uuid }
+        accountTitle: { type: string }
+        accountNumber: { type: string, readOnly: true }
+        iban: { type: string, readOnly: true }
+        bankName: { type: string, readOnly: true }
+        bic: { type: string, readOnly: true }
+        type: { type: string, enum: [savings, current] }
+        currency: { type: string, minLength: 3, maxLength: 3 }
+        balance: { type: number, minimum: 0, readOnly: true }
+        status: { $ref: "#/components/schemas/AccountStatus" }
+        openedAt: { type: string, format: date, readOnly: true }
+    Transaction:
+      type: object
+      properties:
+        id: { type: integer, readOnly: true }
+        accountId: { type: string, format: uuid }
+        type: { type: string, enum: [debit, credit] }
+        amount: { type: number, minimum: 0.01 }
+        currency: { type: string }
+        narration: { type: string }
+        reference: { type: string }
+        channel: { type: string, enum: [Mobile App, Online, ATM, POS, Branch] }
+        merchant: { type: string }
+        status: { type: string, enum: [completed, pending, failed, reversed] }
+        createdAt: { type: string, format: date-time, readOnly: true }
+    TransferRequest:
+      type: object
+      required: [amount, beneficiaryId]
+      properties:
+        amount: { type: number, minimum: 1 }
+        beneficiaryId: { type: integer }
+        narration: { type: string, maxLength: 140 }
+    Card:
+      type: object
+      properties:
+        id: { type: integer, readOnly: true }
+        accountId: { type: string, format: uuid }
+        cardHolderName: { type: string }
+        cardNumber: { type: string }
+        network: { type: string, enum: [Visa, Mastercard] }
+        expiry: { type: string, description: MM/YY }
+        status: { type: string, enum: [active, frozen, blocked] }
+        dailyLimit: { type: number, minimum: 0 }
+    Beneficiary:
+      type: object
+      required: [name, iban]
+      properties:
+        id: { type: integer, readOnly: true }
+        name: { type: string }
+        nickname: { type: string }
+        bankName: { type: string }
+        iban: { type: string }

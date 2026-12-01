@@ -1,0 +1,11 @@
+.venv
+.git
+.pytest_cache
+.ruff_cache
+.api-mock-ai
+dist
+build
+site
+tests
+docs
+**/__pycache__

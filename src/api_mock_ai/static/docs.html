@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__ - API docs</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cpath d='M9 22l5-12h4l5 12h-4l-1-3h-4l-1 3zm6-6h2l-1-3z' fill='white'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #f7f8fa; --panel: #ffffff; --panel-2: #f1f3f6; --border: #e3e6eb; --text: #1b2330;
+  --muted: #5d6878; --accent: #0f766e; --accent-soft: #e6f4f2; --code-bg: #0f1720; --code-text: #e5e9f0;
+  --get: #1d72d8; --post: #138a52; --put: #b7791f; --patch: #8a5cd0; --delete: #c93b3b; --head: #6b7280;
+  --ok: #138a52; --warn: #b7791f; --err: #c93b3b; --shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
+  --radius: 10px; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1117; --panel: #151b23; --panel-2: #1b222c; --border: #2a323d; --text: #e6edf3;
+    --muted: #9aa5b1; --accent: #2dd4bf; --accent-soft: #12302d; --code-bg: #0a0e13; --code-text: #e5e9f0;
+    --get: #58a6ff; --post: #3fb950; --put: #d29922; --patch: #bc8cff; --delete: #f85149;
+    --ok: #3fb950; --warn: #d29922; --err: #f85149; --shadow: none; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1117; --panel: #151b23; --panel-2: #1b222c; --border: #2a323d; --text: #e6edf3;
+  --muted: #9aa5b1; --accent: #2dd4bf; --accent-soft: #12302d; --code-bg: #0a0e13; --code-text: #e5e9f0;
+  --get: #58a6ff; --post: #3fb950; --put: #d29922; --patch: #bc8cff; --delete: #f85149;
+  --ok: #3fb950; --warn: #d29922; --err: #f85149; --shadow: none; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 72px; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 var(--sans); }
+a { color: var(--accent); }
+code, pre, .mono { font-family: var(--mono); font-size: 13px; }
+:not(pre) > code { background: var(--panel-2); border: 1px solid var(--border); padding: 1px 5px; border-radius: 5px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+
+/* Top bar */
+.topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px;
+  padding: 10px 20px; background: var(--panel); border-bottom: 1px solid var(--border); }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-logo { width: 28px; height: 28px; border-radius: 7px; background: var(--accent); color: #fff;
+  display: grid; place-items: center; font-weight: 700; flex: none; }
+.brand-title { font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pill { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--border); color: var(--muted); white-space: nowrap; }
+.spacer { flex: 1; }
+.search { width: min(320px, 40vw); padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); }
+.icon-btn { border: 1px solid var(--border); background: var(--panel); border-radius: 8px; padding: 6px 10px; }
+.icon-btn:hover { background: var(--panel-2); }
+.menu-btn { display: none; }
+
+/* Layout */
+.layout { display: grid; grid-template-columns: 290px minmax(0, 1fr); min-height: calc(100vh - 53px); }
+.sidebar { position: sticky; top: 53px; height: calc(100vh - 53px); overflow: auto; padding: 14px 10px 40px;
+  border-right: 1px solid var(--border); background: var(--panel); }
+.side-group { margin: 10px 0 4px; padding: 0 10px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.side-link { display: flex; align-items: center; gap: 8px; padding: 5px 10px; border-radius: 7px; color: var(--text); text-decoration: none; font-size: 13.5px; }
+.side-link:hover, .side-link.active { background: var(--accent-soft); }
+.side-link .path { font-family: var(--mono); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side-link.hidden, .op.hidden, .tag-section.hidden, .side-section.hidden { display: none; }
+main { padding: 28px clamp(16px, 4vw, 48px) 80px; max-width: 1280px; }
+
+/* Method badges */
+.m { display: inline-block; min-width: 54px; text-align: center; font: 700 11px/1 var(--mono); padding: 5px 6px; border-radius: 5px; color: #fff; flex: none; }
+.m-GET { background: var(--get); } .m-POST { background: var(--post); } .m-PUT { background: var(--put); }
+.m-PATCH { background: var(--patch); } .m-DELETE { background: var(--delete); } .m-HEAD, .m-OPTIONS { background: var(--head); }
+.side-link .m { min-width: 46px; font-size: 10px; padding: 4px; }
+
+/* Overview */
+.hero h1 { margin: 0 0 6px; font-size: 30px; line-height: 1.2; }
+.hero .sub { color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+.md p { margin: 0 0 10px; } .md ul { margin: 0 0 10px; padding-left: 22px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 18px 0 8px; }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); }
+.card h3 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.card .big { font-size: 15px; font-weight: 600; word-break: break-all; }
+.base-url { display: flex; gap: 8px; align-items: center; }
+.res-list { list-style: none; margin: 0; padding: 0; font-size: 13.5px; }
+.res-list li { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; }
+.res-list .count { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* Tag sections and operations */
+.tag-section { margin-top: 36px; }
+.tag-section > h2 { font-size: 21px; margin: 0 0 4px; }
+.tag-desc { color: var(--muted); margin: 0 0 14px; }
+.op { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); margin: 10px 0; box-shadow: var(--shadow); overflow: hidden; }
+.op-head { width: 100%; display: flex; align-items: center; gap: 12px; padding: 11px 14px; background: none; border: 0; text-align: left; }
+.op-head:hover { background: var(--panel-2); }
+.op-path { font: 600 14px/1.3 var(--mono); word-break: break-all; }
+.op-path .param { color: var(--accent); }
+.op-summary { color: var(--muted); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.op-head .chev { margin-left: auto; color: var(--muted); transition: transform .15s; flex: none; }
+.op.open .op-head .chev { transform: rotate(90deg); }
+.op.deprecated .op-path { text-decoration: line-through; }
+.op-body { display: none; border-top: 1px solid var(--border); }
+.op.open .op-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.op-doc { padding: 18px 20px; min-width: 0; }
+.op-try { padding: 18px 20px; background: var(--panel-2); border-left: 1px solid var(--border); min-width: 0; }
+h4 { margin: 18px 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+h4:first-child { margin-top: 0; }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel-2); }
+.badge.kind { background: var(--accent-soft); border-color: transparent; color: var(--accent); font-weight: 600; }
+.badge.lock::before { content: "\1F512  "; }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: 12px; }
+.req { color: var(--err); font-size: 11px; font-weight: 700; margin-left: 4px; }
+.type { color: var(--accent); font-family: var(--mono); font-size: 12.5px; }
+.desc { color: var(--muted); }
+.enum { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.enum code { font-size: 11.5px; }
+
+/* Schema tree */
+.schema { font-size: 13.5px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); }
+.prop { padding: 7px 10px; border-top: 1px solid var(--border); }
+.prop:first-child { border-top: 0; }
+.prop-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 8px; }
+.prop-name { font-family: var(--mono); font-weight: 600; }
+.ro { font-size: 11px; color: var(--muted); border: 1px solid var(--border); padding: 0 5px; border-radius: 4px; }
+.constraints { color: var(--muted); font-size: 12px; }
+details.nested > summary { cursor: pointer; color: var(--muted); font-size: 12.5px; margin-top: 4px; list-style: none; }
+details.nested > summary::before { content: "\25B8  "; }
+details.nested[open] > summary::before { content: "\25BE  "; }
+details.nested > .schema { margin: 6px 0 2px 10px; }
+
+/* Responses */
+.resp-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.resp-tab { border: 1px solid var(--border); background: var(--panel); border-radius: 7px; padding: 3px 10px; font: 600 12.5px var(--mono); }
+.resp-tab.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.s2 { color: var(--ok); } .s3 { color: var(--warn); } .s4, .s5 { color: var(--err); }
+
+/* Code */
+pre.code { margin: 0; background: var(--code-bg); color: var(--code-text); padding: 12px 14px; border-radius: 8px;
+  overflow: auto; max-height: 420px; line-height: 1.5; }
+.j-key { color: #7dd3fc; } .j-str { color: #a5e3a1; } .j-num { color: #f9c97c; } .j-bool { color: #f0a3c8; } .j-null { color: #a0a8b4; }
+.code-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
+.copy { border: 1px solid var(--border); background: var(--panel); border-radius: 6px; padding: 2px 8px; font-size: 12px; }
+
+/* Try it */
+.field { margin-bottom: 10px; }
+.field label { display: flex; justify-content: space-between; gap: 6px; font-size: 12.5px; font-weight: 600; margin-bottom: 3px; }
+.field label .where { color: var(--muted); font-weight: 400; }
+.field input, .field select, .field textarea { width: 100%; padding: 7px 9px; border-radius: 7px; border: 1px solid var(--border); background: var(--panel); }
+.field textarea { font-family: var(--mono); font-size: 12.5px; min-height: 150px; resize: vertical; }
+.url-preview { font-family: var(--mono); font-size: 12px; word-break: break-all; background: var(--panel); border: 1px dashed var(--border); padding: 6px 8px; border-radius: 7px; margin-bottom: 10px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 12px; }
+.btn { border: 1px solid var(--border); background: var(--panel); border-radius: 8px; padding: 7px 14px; font-weight: 600; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn:disabled { opacity: .6; cursor: wait; }
+.result-meta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 13px; margin-bottom: 6px; }
+.status { font: 700 13px var(--mono); padding: 2px 8px; border-radius: 6px; background: var(--panel); border: 1px solid var(--border); }
+.muted { color: var(--muted); }
+.error-text { color: var(--err); }
+.toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg);
+  padding: 8px 14px; border-radius: 8px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 50; }
+.toast.show { opacity: .95; }
+.loading { padding: 60px 0; text-align: center; color: var(--muted); }
+footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
+
+@media (max-width: 1100px) {
+  .op.open .op-body { grid-template-columns: minmax(0, 1fr); }
+  .op-try { border-left: 0; border-top: 1px solid var(--border); }
+}
+@media (max-width: 860px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { display: none; position: fixed; top: var(--topbar-h, 53px); left: 0; right: 0; z-index: 15; height: auto; max-height: 70vh; border-bottom: 1px solid var(--border); box-shadow: 0 10px 30px rgba(0,0,0,.2); }
+  body.menu-open .sidebar { display: block; }
+  .menu-btn { display: inline-block; }
+  .search { width: 100%; }
+  .topbar { flex-wrap: wrap; padding: 10px 16px; }
+  .topbar .search-wrap { order: 10; flex-basis: 100%; }
+  .topbar .spacer { display: none; }
+  .brand { flex: 1; }
+  .op-summary { display: none; }
+  main { padding: 20px 16px 60px; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Show endpoints">&#9776;</button>
+  <div class="brand"><div class="brand-logo">A</div><div class="brand-title" id="brandTitle">__TITLE__</div><span class="pill" id="brandVersion"></span></div>
+  <div class="spacer"></div>
+  <div class="search-wrap"><input class="search" id="search" type="search" placeholder="Search endpoints  ( / )" aria-label="Search endpoints"></div>
+  <button class="icon-btn" id="themeBtn" title="Toggle dark mode" aria-label="Toggle dark mode">&#9680;</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" id="sidebar" aria-label="Endpoints"></nav>
+  <main id="main"><div class="loading">Loading documentation...</div></main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function () {
+  "use strict";
+  var ROUTES_URL = "__ROUTES_URL__";
+  var state = { data: null, token: "" };
+
+  // ------------------------------------------------------------------ utilities
+  function esc(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function el(html) { var t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; }
+  function storage(key, value) {
+    try { if (value === undefined) return localStorage.getItem(key); localStorage.setItem(key, value); } catch (e) { return null; }
+  }
+  function toast(text) {
+    var t = document.getElementById("toast"); t.textContent = text; t.classList.add("show");
+    clearTimeout(toast.timer); toast.timer = setTimeout(function () { t.classList.remove("show"); }, 1800);
+  }
+  function copy(text) {
+    var done = function () { toast("Copied to clipboard"); };
+    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(done, fallback); } else { fallback(); }
+    function fallback() {
+      var area = document.createElement("textarea"); area.value = text; document.body.appendChild(area);
+      area.select(); try { document.execCommand("copy"); done(); } catch (e) { toast("Copy failed"); } area.remove();
+    }
+  }
+  function markdown(text) {
+    if (!text) return "";
+    var inline = function (s) {
+      return esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    };
+    return text.trim().split(/\n\s*\n/).map(function (block) {
+      var lines = block.split("\n");
+      if (lines.every(function (l) { return /^\s*[-*] /.test(l); })) {
+        return "<ul>" + lines.map(function (l) { return "<li>" + inline(l.replace(/^\s*[-*] /, "")) + "</li>"; }).join("") + "</ul>";
+      }
+      return "<p>" + inline(block.replace(/\n/g, " ")) + "</p>";
+    }).join("");
+  }
+  function highlight(value) {
+    var json = typeof value === "string" ? value : JSON.stringify(value, null, 2);
+    if (json === undefined) return "";
+    return esc(json).replace(/(&quot;(?:\\.|[^&\\]|&(?!quot;))*?&quot;)(\s*:)?|\b(true|false)\b|\bnull\b|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g,
+      function (match, str, colon, bool) {
+        if (str) return colon ? '<span class="j-key">' + str + "</span>" + colon : '<span class="j-str">' + str + "</span>";
+        if (bool) return '<span class="j-bool">' + match + "</span>";
+        if (match === "null") return '<span class="j-null">null</span>';
+        return '<span class="j-num">' + match + "</span>";
+      });
+  }
+  function pathHtml(path) { return esc(path).replace(/\{([^}]+)\}/g, '<span class="param">{$1}</span>'); }
+  function statusClass(code) { return "s" + String(code).charAt(0); }
+
+  // ------------------------------------------------------------------ schemas
+  function merged(schema) {
+    if (!schema || typeof schema !== "object") return {};
+    if (!schema.allOf) return schema;
+    var out = {}, props = {}, required = [];
+    Object.keys(schema).forEach(function (k) { if (k !== "allOf") out[k] = schema[k]; });
+    schema.allOf.forEach(function (part) {
+      part = merged(part);
+      Object.assign(props, part.properties || {});
+      required = required.concat(part.required || []);
+      Object.keys(part).forEach(function (k) { if (!(k in out) && k !== "properties" && k !== "required") out[k] = part[k]; });
+    });
+    out.properties = Object.assign(props, schema.properties || {});
+    out.required = required.concat(schema.required || []);
+    out.type = out.type || "object";
+    return out;
+  }
+  function typeLabel(schema) {
+    schema = merged(schema);
+    if (schema.oneOf || schema.anyOf) return (schema.oneOf ? "one of" : "any of");
+    var type = Array.isArray(schema.type) ? schema.type.filter(function (t) { return t !== "null"; }).join(" | ") : schema.type;
+    if (!type) type = schema.properties ? "object" : schema.items ? "array" : schema.enum ? "string" : "any";
+    if (type === "array") return "array<" + typeLabel(schema.items || {}) + ">";
+    var label = type + (schema.format ? " (" + schema.format + ")" : "");
+    if (schema.nullable || (Array.isArray(schema.type) && schema.type.indexOf("null") >= 0)) label += " | null";
+    return label;
+  }
+  function constraints(schema) {
+    var parts = [];
+    var pairs = [["minimum", ">= "], ["maximum", "<= "], ["exclusiveMinimum", "> "], ["exclusiveMaximum", "< "],
+      ["minLength", "min length "], ["maxLength", "max length "], ["minItems", "min items "], ["maxItems", "max items "], ["pattern", "pattern "]];
+    pairs.forEach(function (p) { if (typeof schema[p[0]] === "number" || (p[0] === "pattern" && schema.pattern)) parts.push(p[1] + schema[p[0]]); });
+    if (schema.default !== undefined) parts.push("default " + JSON.stringify(schema.default));
+    return parts.join(", ");
+  }
+  function objectProps(schema) {
+    schema = merged(schema);
+    if (schema.type === "array" || schema.items) return objectProps(schema.items || {});
+    return schema.properties ? schema : null;
+  }
+  // mode "request" hides readOnly fields, mode "response" hides writeOnly fields.
+  function schemaHtml(schema, depth, mode) {
+    schema = merged(schema || {});
+    depth = depth || 0;
+    if (depth > 6) return '<div class="schema"><div class="prop muted">...</div></div>';
+    var variants = schema.oneOf || schema.anyOf;
+    if (variants) {
+      return '<div class="schema">' + variants.map(function (v, i) {
+        return '<div class="prop"><div class="prop-line"><span class="muted">Option ' + (i + 1) + '</span><span class="type">' + esc(typeLabel(v)) + "</span></div>" + nested(v, depth, mode) + "</div>";
+      }).join("") + "</div>";
+    }
+    var target = objectProps(schema);
+    if (!target) {
+      return '<div class="schema"><div class="prop"><div class="prop-line"><span class="type">' + esc(typeLabel(schema)) + "</span>" +
+        (schema.description ? '<span class="desc">' + esc(schema.description) + "</span>" : "") + "</div>" + enumHtml(schema) + "</div></div>";
+    }
+    var required = target.required || [];
+    var props = target.properties || {};
+    var names = Object.keys(props).filter(function (name) {
+      var prop = props[name] || {};
+      return !(mode === "request" && prop.readOnly) && !(mode === "response" && prop.writeOnly);
+    });
+    if (!names.length) return '<div class="schema"><div class="prop muted">object (any properties)</div></div>';
+    return '<div class="schema">' + names.map(function (name) {
+      var prop = merged(props[name] || {});
+      var extra = constraints(prop);
+      return '<div class="prop"><div class="prop-line"><span class="prop-name">' + esc(name) + "</span>" +
+        (required.indexOf(name) >= 0 ? '<span class="req">required</span>' : "") +
+        '<span class="type">' + esc(typeLabel(prop)) + "</span>" +
+        (prop.readOnly ? '<span class="ro">read-only</span>' : "") + (prop.writeOnly ? '<span class="ro">write-only</span>' : "") +
+        (extra ? '<span class="constraints">' + esc(extra) + "</span>" : "") + "</div>" +
+        (prop.description ? '<div class="desc">' + esc(prop.description) + "</div>" : "") +
+        enumHtml(prop) + nested(prop, depth, mode) + "</div>";
+    }).join("") + "</div>";
+  }
+  function nested(prop, depth, mode) {
+    var target = objectProps(prop);
+    if (!target && !(prop.oneOf || prop.anyOf)) return "";
+    var label = prop.oneOf || prop.anyOf ? "variants" : (merged(prop).type === "array" || prop.items ? "item fields" : "fields");
+    return '<details class="nested"' + (depth < 1 ? " open" : "") + "><summary>" + label + "</summary>" + schemaHtml(target || prop, depth + 1, mode) + "</details>";
+  }
+  function enumHtml(schema) {
+    var values = schema.enum || (schema.items && merged(schema.items).enum);
+    if (!values) return "";
+    return '<div class="enum">' + values.map(function (v) { return "<code>" + esc(JSON.stringify(v)) + "</code>"; }).join("") + "</div>";
+  }
+
+  // ------------------------------------------------------------------ rendering
+  var KIND_TEXT = {
+    list: function (op) { return "Stateful: lists stored " + op.resource; },
+    read: function (op) { return "Stateful: returns one of the stored " + op.resource; },
+    create: function (op) { return "Stateful: adds to " + op.resource; },
+    update: function (op) { return "Stateful: updates " + op.resource; },
+    "delete": function (op) { return "Stateful: removes from " + op.resource; },
+    custom: function () { return "Generated from the response schema"; }
+  };
+
+  function render(data) {
+    state.data = data;
+    document.title = data.title + " - API docs";
+    document.getElementById("brandTitle").textContent = data.title;
+    document.getElementById("brandVersion").textContent = "v" + data.version;
+
+    var groups = data.tags.map(function (tag) {
+      return { tag: tag, ops: data.operations.filter(function (op) { return op.tags[0] === tag.name; }) };
+    }).filter(function (g) { return g.ops.length; });
+
+    var sidebar = document.getElementById("sidebar");
+    sidebar.innerHTML = '<a class="side-link" href="#overview"><strong>Overview</strong></a>' + groups.map(function (g) {
+      return '<div class="side-section"><div class="side-group">' + esc(g.tag.name) + "</div>" + g.ops.map(function (op) {
+        return '<a class="side-link" data-op="' + op.id + '" href="#' + op.id + '" title="' + esc(op.summary || op.fullPath) + '"><span class="m m-' + op.method + '">' + op.method + '</span><span class="path">' + esc(op.path) + "</span></a>";
+      }).join("") + "</div>";
+    }).join("") + '<div class="side-group">Reference</div><a class="side-link" href="#schemas">Schemas</a>';
+
+    var main = document.getElementById("main");
+    main.innerHTML = "";
+    main.appendChild(overview(data));
+    groups.forEach(function (g) {
+      var section = el('<section class="tag-section" data-tag="' + esc(g.tag.name) + '"><h2>' + esc(g.tag.name) + "</h2>" +
+        (g.tag.description ? '<div class="tag-desc md">' + markdown(g.tag.description) + "</div>" : "") + "</section>");
+      g.ops.forEach(function (op) { section.appendChild(operationCard(op)); });
+      main.appendChild(section);
+    });
+    main.appendChild(schemasSection(data));
+    main.appendChild(el('<footer>Mock server and documentation by <a href="https://pypi.org/project/api-mock-ai/" target="_blank" rel="noopener">' +
+      esc(data.tool.name) + "</a> " + esc(data.tool.version) + '. Data: ' + esc(data.data.source) + ", " + esc(data.data.localeDescription) +
+      ", seed " + esc(data.data.seed) + ". Raw spec: <a href=\"" + esc(data.openapiUrl) + '">' + esc(data.openapiUrl) + "</a></footer>"));
+    openFromHash();
+  }
+
+  function overview(data) {
+    var base = location.origin + data.basePath;
+    var auth = Object.keys(data.securitySchemes || {}).map(function (name) {
+      var s = data.securitySchemes[name];
+      return "<li><code>" + esc(name) + "</code> " + esc(s.type === "http" ? (s.scheme || "") + " " + (s.bearerFormat || "") : s.type + (s.in ? " in " + s.in : "")) + "</li>";
+    }).join("");
+    var node = el('<section id="overview" class="hero">' +
+      "<h1>" + esc(data.title) + "</h1>" +
+      '<div class="sub"><span class="pill">v' + esc(data.version) + '</span><span class="pill">OpenAPI mock</span><span class="pill">' +
+      data.operations.length + " endpoints</span></div>" +
+      '<div class="md">' + markdown(data.description) + "</div>" +
+      '<div class="cards">' +
+      '<div class="card"><h3>Base URL</h3><div class="base-url"><span class="big mono">' + esc(base) + '</span><button class="copy" data-copy="' + esc(base) + '">Copy</button></div></div>' +
+      '<div class="card"><h3>Mock data</h3><div class="big">' + esc(data.data.localeDescription) + '</div><div class="muted">' + esc(data.data.source) + ", " +
+      esc(data.data.count) + " records per resource, seed " + esc(data.data.seed) + "</div></div>" +
+      '<div class="card"><h3>Stored records</h3><ul class="res-list" id="resList">' + resourcesHtml(data.resources) + "</ul>" +
+      '<div class="actions" style="margin:10px 0 0"><button class="btn" id="resetBtn">Reset data</button></div></div>' +
+      (auth ? '<div class="card"><h3>Authentication</h3><ul class="res-list">' + auth + '</ul><div class="field" style="margin-top:8px"><input id="tokenInput" placeholder="Token for Try it (optional)" aria-label="Token"></div><div class="muted" style="font-size:12.5px">The mock accepts any token.</div></div>' : "") +
+      "</div>" +
+      '<p class="muted">Every endpoint below shows a live example from this mock. Use <strong>Try it</strong> to send real requests: ' +
+      "created, updated and deleted records are remembered until you reset the data or restart the server.</p>" +
+      "</section>");
+    node.querySelector("#resetBtn").addEventListener("click", function () {
+      fetch("/__mock__/reset", { method: "POST" }).then(refreshCounts).then(function () { toast("Data restored to the generated seed"); });
+    });
+    var tokenInput = node.querySelector("#tokenInput");
+    if (tokenInput) tokenInput.addEventListener("input", function () { state.token = tokenInput.value.trim(); });
+    return node;
+  }
+  function resourcesHtml(resources) {
+    if (!resources.length) return '<li class="muted">No stateful resources</li>';
+    return resources.map(function (r) {
+      return "<li><span>" + esc(r.name) + (r.parent ? ' <span class="muted">in ' + esc(r.parent) + "</span>" : "") + '</span><span class="count">' + r.count + "</span></li>";
+    }).join("");
+  }
+  function refreshCounts() {
+    return fetch("/__mock__/resources").then(function (r) { return r.json(); }).then(function (list) {
+      var node = document.getElementById("resList");
+      if (node) node.innerHTML = resourcesHtml(list);
+    }).catch(function () {});
+  }
+
+  function operationCard(op) {
+    var card = el('<article class="op' + (op.deprecated ? " deprecated" : "") + '" id="' + op.id + '" data-search="' +
+      esc((op.method + " " + op.fullPath + " " + op.summary + " " + op.tags.join(" ")).toLowerCase()) + '">' +
+      '<button class="op-head" aria-expanded="false"><span class="m m-' + op.method + '">' + op.method + '</span><span class="op-path">' +
+      pathHtml(op.fullPath) + '</span><span class="op-summary">' + esc(op.summary) + '</span><span class="chev">&#9656;</span></button>' +
+      '<div class="op-body"></div></article>');
+    card.querySelector(".op-head").addEventListener("click", function () { toggle(card, op); });
+    return card;
+  }
+  function toggle(card, op, forceOpen) {
+    var open = forceOpen || !card.classList.contains("open");
+    card.classList.toggle("open", open);
+    card.querySelector(".op-head").setAttribute("aria-expanded", String(open));
+    if (open && !card.dataset.built) { buildBody(card, op); card.dataset.built = "1"; }
+    if (open && history.replaceState) history.replaceState(null, "", "#" + op.id);
+  }
+
+  function buildBody(card, op) {
+    var body = card.querySelector(".op-body");
+    var params = op.parameters;
+    var doc = '<div class="op-doc">' +
+      (op.summary ? '<div style="font-weight:600;font-size:16px;margin-bottom:6px">' + esc(op.summary) + "</div>" : "") +
+      '<div class="badges"><span class="badge kind">' + esc(KIND_TEXT[op.kind](op)) + "</span>" +
+      (op.security.length ? '<span class="badge lock">' + esc(op.security.join(", ")) + "</span>" : "") +
+      (op.deprecated ? '<span class="badge">deprecated</span>' : "") + "</div>" +
+      (op.description ? '<div class="md">' + markdown(op.description) + "</div>" : "");
+    if (params.length) {
+      doc += "<h4>Parameters</h4><table><thead><tr><th>Name</th><th>In</th><th>Type</th><th>Description</th></tr></thead><tbody>" +
+        params.map(function (p) {
+          return '<tr><td><code>' + esc(p.name) + "</code>" + (p.required ? '<span class="req">*</span>' : "") + "</td><td>" + esc(p.in) +
+            '</td><td><span class="type">' + esc(typeLabel(p.schema)) + "</span>" + enumHtml(merged(p.schema)) + '</td><td class="desc">' +
+            esc(p.description || "") + "</td></tr>";
+        }).join("") + "</tbody></table>";
+    }
+    if (op.requestBody) {
+      doc += "<h4>Request body" + (op.requestBody.required ? ' <span class="req">required</span>' : "") + "</h4>" + schemaHtml(op.requestBody.schema, 0, "request");
+    }
+    doc += "<h4>Responses</h4>" + responsesHtml(op) + "</div>";
+    body.innerHTML = doc + tryHtml(op);
+    wireResponses(body, op);
+    wireTry(body, op);
+  }
+
+  function responsesHtml(op) {
+    var responses = op.responses.length ? op.responses : [{ status: String(op.successStatus), description: "", schema: null }];
+    return '<div class="resp-tabs">' + responses.map(function (r, i) {
+      return '<button class="resp-tab ' + statusClass(r.status) + (i === 0 ? " active" : "") + '" data-i="' + i + '">' + esc(r.status) + "</button>";
+    }).join("") + "</div>" + responses.map(function (r, i) {
+      var example = "";
+      if (op.example && String(op.example.status) === String(r.status) && op.example.body !== null && op.example.body !== undefined) {
+        example = '<div class="code-head" style="margin-top:10px"><span class="muted" style="font-size:12.5px">Example from this mock</span><button class="copy" data-copy-json="' + i + '">Copy</button></div><pre class="code">' + highlight(op.example.body) + "</pre>";
+      }
+      return '<div class="resp-panel" data-i="' + i + '"' + (i === 0 ? "" : " hidden") + ">" +
+        (r.description ? '<p class="desc" style="margin:0 0 8px">' + esc(r.description) + "</p>" : "") +
+        (r.schema ? schemaHtml(r.schema, 0, "response") : '<div class="muted">No body</div>') + example + "</div>";
+    }).join("");
+  }
+  function wireResponses(body, op) {
+    body.querySelectorAll(".resp-tab").forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        body.querySelectorAll(".resp-tab").forEach(function (t) { t.classList.toggle("active", t === tab); });
+        body.querySelectorAll(".resp-panel").forEach(function (p) { p.hidden = p.dataset.i !== tab.dataset.i; });
+      });
+    });
+    body.querySelectorAll("[data-copy-json]").forEach(function (b) {
+      b.addEventListener("click", function () { copy(JSON.stringify(op.example.body, null, 2)); });
+    });
+  }
+
+  function tryHtml(op) {
+    var fields = op.parameters.filter(function (p) { return p.in === "path" || p.in === "query"; }).map(function (p) {
+      var schema = merged(p.schema || {});
+      var input;
+      if (schema.enum) {
+        input = '<select data-param="' + esc(p.name) + '" data-in="' + p.in + '"><option value="">-</option>' +
+          schema.enum.map(function (v) { return "<option>" + esc(v) + "</option>"; }).join("") + "</select>";
+      } else {
+        var value = p.example !== undefined && p.example !== null ? p.example : "";
+        input = '<input data-param="' + esc(p.name) + '" data-in="' + p.in + '" value="' + esc(value) + '" placeholder="' + esc(typeLabel(schema)) + '">';
+      }
+      return '<div class="field"><label><span>' + esc(p.name) + (p.required ? ' <span class="req">*</span>' : "") + '</span><span class="where">' + p.in + "</span></label>" + input + "</div>";
+    }).join("");
+    var bodyField = op.requestBody ? '<div class="field"><label><span>Body</span><span class="where">application/json</span></label><textarea data-body spellcheck="false">' +
+      esc(JSON.stringify(op.requestBody.example, null, 2)) + "</textarea></div>" : "";
+    return '<div class="op-try"><h4>Try it</h4><div class="url-preview" data-url></div>' + fields + bodyField +
+      '<div class="field"><label><span>Simulate</span><span class="where">mock headers</span></label><select data-sim>' +
+      '<option value="">Normal response</option><option value="delay:1500">Slow network (1.5 s)</option><option value="status:401">401 Unauthorized</option>' +
+      '<option value="status:404">404 Not found</option><option value="status:429">429 Too many requests</option><option value="status:500">500 Server error</option>' +
+      '<option value="status:503">503 Unavailable</option></select></div>' +
+      '<div class="actions"><button class="btn primary" data-send>Send request</button><button class="btn" data-curl>Copy cURL</button><button class="btn" data-clear hidden>Clear</button></div>' +
+      '<div data-result></div></div>';
+  }
+
+  function buildRequest(root, op) {
+    var path = op.fullPath, query = [], missing = [];
+    root.querySelectorAll("[data-param]").forEach(function (input) {
+      var value = input.value.trim(), name = input.dataset.param;
+      if (input.dataset.in === "path") {
+        if (!value) missing.push(name);
+        path = path.replace("{" + name + "}", encodeURIComponent(value));
+      } else if (value) {
+        query.push(encodeURIComponent(name) + "=" + encodeURIComponent(value));
+      }
+    });
+    var url = location.origin + path + (query.length ? "?" + query.join("&") : "");
+    var headers = { Accept: "application/json" };
+    var bodyInput = root.querySelector("[data-body]");
+    var body = null, bodyError = null;
+    if (bodyInput && bodyInput.value.trim()) {
+      try { body = JSON.stringify(JSON.parse(bodyInput.value)); headers["Content-Type"] = "application/json"; }
+      catch (e) { bodyError = "Body is not valid JSON: " + e.message; }
+    }
+    if (state.token && op.security.length) headers.Authorization = "Bearer " + state.token;
+    var sim = root.querySelector("[data-sim]").value;
+    if (sim) { var parts = sim.split(":"); headers[parts[0] === "delay" ? "X-Mock-Delay" : "X-Mock-Status"] = parts[1]; }
+    return { url: url, method: op.method, headers: headers, body: body, missing: missing, bodyError: bodyError };
+  }
+
+  function curl(req) {
+    var quote = function (s) { return "'" + String(s).replace(/'/g, "'\\''") + "'"; };
+    var lines = ["curl -X " + req.method + " " + quote(req.url)];
+    Object.keys(req.headers).forEach(function (k) { lines.push("  -H " + quote(k + ": " + req.headers[k])); });
+    if (req.body) lines.push("  -d " + quote(req.body));
+    return lines.join(" \\\n");
+  }
+
+  function wireTry(root, op) {
+    var urlBox = root.querySelector("[data-url]");
+    var update = function () { var r = buildRequest(root, op); urlBox.innerHTML = '<span class="m m-' + op.method + '" style="min-width:0;margin-right:6px">' + op.method + "</span>" + esc(r.url); };
+    root.querySelectorAll("[data-param], [data-sim]").forEach(function (i) { i.addEventListener("input", update); i.addEventListener("change", update); });
+    update();
+    root.querySelector("[data-curl]").addEventListener("click", function () { copy(curl(buildRequest(root, op))); });
+    var result = root.querySelector("[data-result]");
+    var clear = root.querySelector("[data-clear]");
+    clear.addEventListener("click", function () { result.innerHTML = ""; clear.hidden = true; });
+    var send = root.querySelector("[data-send]");
+    send.addEventListener("click", function () {
+      var req = buildRequest(root, op);
+      if (req.missing.length) { result.innerHTML = '<p class="error-text">Fill in: ' + esc(req.missing.join(", ")) + "</p>"; return; }
+      if (req.bodyError) { result.innerHTML = '<p class="error-text">' + esc(req.bodyError) + "</p>"; return; }
+      send.disabled = true; send.textContent = "Sending...";
+      var started = performance.now();
+      fetch(req.url, { method: req.method, headers: req.headers, body: req.body }).then(function (response) {
+        return response.text().then(function (text) {
+          var ms = Math.round(performance.now() - started);
+          var pretty = text;
+          try { pretty = text ? highlight(JSON.parse(text)) : '<span class="j-null">(empty body)</span>'; } catch (e) { pretty = esc(text); }
+          var headers = [];
+          response.headers.forEach(function (v, k) { headers.push(esc(k) + ": " + esc(v)); });
+          result.innerHTML = '<div class="result-meta"><span class="status ' + statusClass(response.status) + '">' + response.status + " " + esc(response.statusText) +
+            '</span><span class="muted">' + ms + " ms</span><span class=\"muted\">" + text.length + ' bytes</span></div><pre class="code">' + pretty + "</pre>" +
+            '<details class="nested"><summary>Response headers</summary><pre class="code">' + headers.join("\n") + "</pre></details>";
+          clear.hidden = false;
+          if (op.method !== "GET" && op.method !== "HEAD") refreshCounts();
+        });
+      }).catch(function (error) {
+        result.innerHTML = '<p class="error-text">Request failed: ' + esc(error.message) + "</p>";
+      }).then(function () { send.disabled = false; send.textContent = "Send request"; });
+    });
+  }
+
+  function schemasSection(data) {
+    var names = Object.keys(data.schemas || {});
+    var node = el('<section class="tag-section" id="schemas"><h2>Schemas</h2><p class="tag-desc">Data models used by the endpoints above.</p></section>');
+    if (!names.length) { node.appendChild(el('<p class="muted">No shared schemas.</p>')); return node; }
+    names.forEach(function (name) {
+      node.appendChild(el('<details class="op" style="padding:0"><summary class="op-head" style="cursor:pointer;list-style:none"><span class="op-path">' + esc(name) +
+        '</span><span class="op-summary">' + esc(typeLabel(data.schemas[name])) + '</span></summary><div style="padding:14px 16px">' +
+        (data.schemas[name].description ? '<p class="desc">' + esc(data.schemas[name].description) + "</p>" : "") + schemaHtml(data.schemas[name]) + "</div></details>"));
+    });
+    return node;
+  }
+
+  // ------------------------------------------------------------------ navigation
+  function openFromHash() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    var op = state.data && state.data.operations.filter(function (o) { return o.id === id; })[0];
+    if (!op) return;
+    var card = document.getElementById(op.id);
+    toggle(card, op, true);
+    card.scrollIntoView({ block: "start" });
+    document.querySelectorAll(".side-link").forEach(function (l) { l.classList.toggle("active", l.dataset.op === op.id); });
+  }
+  window.addEventListener("hashchange", openFromHash);
+  document.getElementById("sidebar").addEventListener("click", function (e) {
+    var link = e.target.closest(".side-link");
+    if (link) document.body.classList.remove("menu-open");
+    if (link && link.dataset.op && ("#" + link.dataset.op) === location.hash) { e.preventDefault(); openFromHash(); }
+  });
+  document.getElementById("menuBtn").addEventListener("click", function () { document.body.classList.toggle("menu-open"); });
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-copy]");
+    if (b) copy(b.dataset.copy);
+  });
+
+  var search = document.getElementById("search");
+  search.addEventListener("input", function () {
+    var q = search.value.trim().toLowerCase();
+    document.querySelectorAll(".op[data-search]").forEach(function (card) { card.classList.toggle("hidden", q && card.dataset.search.indexOf(q) < 0); });
+    document.querySelectorAll(".side-link[data-op]").forEach(function (link) {
+      var card = document.getElementById(link.dataset.op);
+      link.classList.toggle("hidden", card.classList.contains("hidden"));
+    });
+    document.querySelectorAll(".tag-section[data-tag]").forEach(function (s) {
+      s.classList.toggle("hidden", !s.querySelector(".op:not(.hidden)"));
+    });
+    document.querySelectorAll(".side-section").forEach(function (s) {
+      s.classList.toggle("hidden", !s.querySelector(".side-link:not(.hidden)"));
+    });
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") { e.preventDefault(); search.focus(); }
+  });
+
+  // The mobile drawer opens right below the (possibly two-row) top bar.
+  var setTopbarHeight = function () {
+    document.documentElement.style.setProperty("--topbar-h", document.querySelector(".topbar").offsetHeight + "px");
+  };
+  window.addEventListener("resize", setTopbarHeight);
+  setTopbarHeight();
+
+  // ------------------------------------------------------------------ theme
+  var saved = storage("api-mock-ai-theme");
+  if (saved) document.documentElement.dataset.theme = saved;
+  document.getElementById("themeBtn").addEventListener("click", function () {
+    var dark = document.documentElement.dataset.theme
+      ? document.documentElement.dataset.theme === "dark"
+      : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    var next = dark ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    storage("api-mock-ai-theme", next);
+  });
+
+  fetch(ROUTES_URL).then(function (r) {
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  }).then(render).catch(function (error) {
+    document.getElementById("main").innerHTML = '<p class="error-text">Could not load the documentation: ' + esc(error.message) + "</p>";
+  });
+})();
+</script>
+</body>
+</html>
