@@ -5,7 +5,7 @@
 [![CI](https://github.com/kashy96/api-mock-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/kashy96/api-mock-ai/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/api-mock-ai.svg)](https://pypi.org/project/api-mock-ai/)
 [![Python](https://img.shields.io/pypi/pyversions/api-mock-ai.svg)](https://pypi.org/project/api-mock-ai/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://github.com/kashy96/api-mock-ai/blob/main/LICENSE)
 
 Frontend developers often wait for the backend. Mock servers help, but most of them
 return placeholder data like `"name": "string"` and forget everything between requests.
@@ -64,7 +64,7 @@ GET /api/users/96da1dac-72ff-4d2a-b86e-cbe06b65a6a4
 - [Limitations and roadmap](#limitations-and-roadmap)
 - [Development](#development)
 
-Full documentation lives in [`docs/`](docs/index.md) and can be served with `mkdocs serve`.
+Full documentation lives in [`docs/`](https://github.com/kashy96/api-mock-ai/blob/main/docs/index.md) and can be served with `mkdocs serve`.
 
 ## Installation
 
@@ -273,7 +273,7 @@ A sample account generated with `--locale pk`:
 
 The IBAN has valid check digits, and the bank name, BIC and IBAN bank code all describe the
 same bank. Transactions get a type, a matching narration ("Salary credit", "ATM cash
-withdrawal"), a reference and a channel. See [docs/data-packs.md](docs/data-packs.md).
+withdrawal"), a reference and a channel. See [docs/data-packs.md](https://github.com/kashy96/api-mock-ai/blob/main/docs/data-packs.md).
 
 ## Interactive documentation
 
@@ -281,9 +281,9 @@ Every mock serves API documentation at **`/docs`**: endpoints grouped by tag, sc
 live examples from the mock, and a "Try it" console with pre-filled ids that exist, error
 simulation and cURL export. It works offline, in light and dark mode, and on phones.
 
-![api-mock-ai documentation page](docs/images/docs-page.jpg)
+![api-mock-ai documentation page](https://raw.githubusercontent.com/kashy96/api-mock-ai/main/docs/images/docs-page.jpg)
 
-See [docs/documentation-page.md](docs/documentation-page.md).
+See [docs/documentation-page.md](https://github.com/kashy96/api-mock-ai/blob/main/docs/documentation-page.md).
 
 ## CLI reference
 
@@ -387,7 +387,7 @@ openapi.yaml
                          +-----------------------------------------------+
 ```
 
-See [docs/how-it-works.md](docs/how-it-works.md) for the design decisions.
+See [docs/how-it-works.md](https://github.com/kashy96/api-mock-ai/blob/main/docs/how-it-works.md) for the design decisions.
 
 ## Comparison
 
@@ -422,8 +422,8 @@ pytest --cov
 ruff check . && ruff format --check .
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).
+See [CONTRIBUTING.md](https://github.com/kashy96/api-mock-ai/blob/main/CONTRIBUTING.md) and [CHANGELOG.md](https://github.com/kashy96/api-mock-ai/blob/main/CHANGELOG.md).
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/kashy96/api-mock-ai/blob/main/LICENSE)
