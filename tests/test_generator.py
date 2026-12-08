@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from datetime import date
 
 import pytest
 
@@ -50,6 +51,17 @@ def test_enum_and_const(gen):
 )
 def test_string_formats(gen, fmt, pattern):
     assert re.match(pattern, gen.generate({"type": "string", "format": fmt}))
+
+
+@pytest.mark.parametrize("field", ["dateOfBirth", "birth_date", "dob", "birthday"])
+@pytest.mark.parametrize("fmt", [None, "date"])
+def test_birth_dates_are_adults(gen, field, fmt):
+    schema = {"type": "string", "format": fmt} if fmt else {"type": "string"}
+    today = date.today()
+    for _ in range(20):
+        born = date.fromisoformat(gen.generate(schema, field=field))
+        age = (today - born).days / 365.25
+        assert 18 <= age <= 81
 
 
 def test_numbers_respect_bounds(gen):

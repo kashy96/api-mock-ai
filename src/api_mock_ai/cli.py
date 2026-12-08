@@ -15,8 +15,6 @@ from rich.table import Table
 from api_mock_ai import __version__
 from api_mock_ai.config import MockConfig
 from api_mock_ai.errors import ApiMockError
-from api_mock_ai.generate import load_or_build_seed
-from api_mock_ai.generate.locales import describe_locale
 from api_mock_ai.spec.loader import load_spec, resolve_refs
 from api_mock_ai.spec.model import ApiModel, build_model
 
@@ -150,6 +148,8 @@ def generate(
     refresh: bool = RefreshOpt,
 ) -> None:
     """Generate mock data for SPEC and output it as JSON (no server)."""
+    from api_mock_ai.generate import load_or_build_seed
+
     config = _config(
         count=count,
         seed=seed,
@@ -278,6 +278,8 @@ def _setup_logging() -> None:
 
 
 def _print_banner(api: ApiModel, url: str, docs: str, config: MockConfig) -> None:
+    from api_mock_ai.generate.locales import describe_locale
+
     lines = [
         f"[bold]{api.title}[/] {api.version}  |  mocked by api-mock-ai {__version__}",
         "",

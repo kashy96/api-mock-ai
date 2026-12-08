@@ -6,6 +6,18 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-08
+
+### Fixed
+
+- Birth dates (`dateOfBirth`, `birth_date`, `dob`, `birthday`) are now those of adults aged
+  18 to 80 instead of recent dates.
+
+### Changed
+
+- The CLI starts about three times faster: FastAPI and Faker are loaded only by the
+  commands that need them.
+
 ## [0.1.0] - 2026-12-01
 
 ### Added

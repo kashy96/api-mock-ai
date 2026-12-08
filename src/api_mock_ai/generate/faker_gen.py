@@ -233,6 +233,8 @@ class FakerGenerator:
     def _string(self, schema: dict[str, Any], field: str, hint: str, ctx: dict[str, Any]) -> str:
         if schema.get("format") == "email":
             return _fit_length(self._person(ctx)["email"], schema, self.faker)
+        if schema.get("format") in (None, "date") and _is_birth_date(_snake(field)):
+            return self._birth_date()
         value = self._string_by_format(schema.get("format"), field)
         if value is None:
             value = self._string_by_name(_snake(field), hint, ctx)
@@ -473,7 +475,7 @@ class FakerGenerator:
             "created updated modified deleted"
         ):
             return self._datetime()
-        if last in {"date", "on", "dob", "birthday", "birthdate"}:
+        if last in {"date", "on"}:
             return self._datetime()[:10]
         return None
 
@@ -566,6 +568,11 @@ class FakerGenerator:
         now = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
         moment = now - timedelta(seconds=self.random.randint(0, 2 * 365 * 24 * 3600))
         return moment.isoformat().replace("+00:00", "Z")
+
+    def _birth_date(self) -> str:
+        # An adult aged 18 to 80, anchored to today like _datetime.
+        today = datetime.now(timezone.utc).date()
+        return (today - timedelta(days=self.random.randint(18 * 365 + 5, 80 * 365))).isoformat()
 
     def _url_for_field(self, field: str):
         tokens = set(_snake(field).split("_"))
@@ -689,6 +696,12 @@ def _fit_length(value: str, schema: dict[str, Any], faker: Faker) -> str:
 def _tokens(name: str) -> tuple[set[str], str]:
     parts = name.split("_")
     return set(parts), parts[-1]
+
+
+def _is_birth_date(name: str) -> bool:
+    """'date_of_birth', 'birth_date', 'dob', 'birthday' -> True."""
+    tokens, _ = _tokens(name)
+    return bool(tokens & {"birth", "dob", "birthday", "birthdate"})
 
 
 def _snake(name: str) -> str:
