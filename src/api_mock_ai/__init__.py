@@ -1,6 +1,6 @@
 """api-mock-ai: realistic, stateful mock APIs from any OpenAPI spec."""
 
-__version__ = "0.1.1"
+__version__ = "0.2.0"
 
 from api_mock_ai.config import MockConfig
 

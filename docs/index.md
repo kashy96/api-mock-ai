@@ -22,6 +22,7 @@ both sides work in parallel. Most mock servers, however:
 ## Highlights
 
 - **Realistic data** from field names, formats and context, consistent within each object
+- **Follows your spec**: strings match their `pattern`, and `example` values guide the data
 - **Stateful CRUD** with nested resources and cascade deletes
 - **Consistent relations**: foreign keys and embedded objects point at real records
 - **LLM generation** (optional), validated against the schema and cached

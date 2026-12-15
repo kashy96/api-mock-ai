@@ -6,7 +6,6 @@
 |---|---|
 | Swagger 2.0 is not supported | convert with [converter.swagger.io](https://converter.swagger.io) |
 | `$ref`s to other files are not resolved | bundle the spec first, e.g. `redocly bundle` |
-| string `pattern` is not used for generation | add an `enum`, `format` or a descriptive field name |
 | data is kept in memory only | use `--seed` for repeatable data, or `generate -o` to export it |
 | non-JSON bodies are not validated | they are accepted as-is |
 | resource detection is convention-based | check `api-mock-ai validate` output |
@@ -14,13 +13,14 @@
 
 ## Roadmap
 
-### Next: 0.2
+### Next: 0.3
 
 Small, high-value improvements to the core.
 
-- [ ] **Spec examples as hints:** use `example` / `examples` values to guide generated data
-- [ ] **`pattern` support:** generate strings that match a regular expression
-  (`^[A-Z]{3}-\d{4}$` -> `KHI-2041`)
+- [x] **Spec examples as hints:** use `example` / `examples` values to guide generated data
+  (done in 0.2.0)
+- [x] **`pattern` support:** generate strings that match a regular expression
+  (`^[A-Z]{3}-\d{4}$` -> `KHI-2041`) (done in 0.2.0)
 - [ ] **External `$ref`s:** resolve references to other files and URLs
 - [ ] **`--watch`:** reload automatically when the spec file changes
 - [ ] **`--persist data.json`:** keep created and changed records between restarts

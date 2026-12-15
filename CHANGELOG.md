@@ -6,6 +6,18 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-15
+
+### Added
+
+- `pattern` support: strings always match their schema `pattern`. A realistic value that
+  already matches is kept; otherwise one is generated from the regular expression,
+  respecting `minLength` and `maxLength`.
+- Spec examples as hints: `example` and `examples` guide fields that the field-name rules
+  can't place. A list of examples is used as a set of choices, a code-like example
+  (`INV-2041`) keeps its shape with new letters and digits, a text example is used as is,
+  and numeric examples set the range of generated numbers.
+
 ## [0.1.1] - 2026-12-08
 
 ### Fixed

@@ -14,6 +14,8 @@ return placeholder data like `"name": "string"` and forget everything between re
 
 - returns **realistic data**: real-looking names, emails, prices, addresses and dates,
   chosen from field names and formats
+- **follows your spec**: strings match their `pattern` regex (`^[A-Z]{3}-\d{4}$` gives
+  `KHI-2041`), and `example` values guide the data
 - is **stateful**: `POST` creates a record, `GET` returns it, `DELETE` removes it
 - keeps **relations consistent**: `GET /users/42/orders` only returns user 42's orders,
   and `order.items[].productId` points to products that exist
@@ -149,9 +151,23 @@ api-mock-ai validate examples/ecommerce.yaml
 | `iban`, `bic`, `bankName`, `accountNumber` | real-format bank details for the country |
 | `status` | `active` / `pending`, or `shipped` / `delivered` on orders |
 
-Schema constraints always win: `enum`, `const`, `minimum`/`maximum`, `minLength`/`maxLength`,
-`minItems`/`maxItems`, `allOf`/`oneOf`/`anyOf` and `nullable` are respected, and every
-generated record is valid against its schema (this is tested).
+Schema constraints always win: `enum`, `const`, `pattern`, `minimum`/`maximum`,
+`minLength`/`maxLength`, `minItems`/`maxItems`, `allOf`/`oneOf`/`anyOf` and `nullable` are
+respected, and every generated record is valid against its schema (this is tested).
+
+### Patterns and spec examples
+
+Strings with a `pattern` are generated from the regular expression when the realistic value
+doesn't already match it:
+
+| Schema | Generated |
+|---|---|
+| `pattern: "^[A-Z]{3}-\\d{4}$"` | `KHI-2041` |
+| `pattern: "^\\+92 3\\d{2} \\d{7}$"` | `+92 350 0806360` |
+
+When the field name gives no clue, the spec's `example` / `examples` guide the value: a list
+of examples becomes the set of choices, `example: INV-2041` gives `HSR-3597` (same shape),
+and numeric examples set the range.
 
 ### Server-side fields
 
@@ -404,12 +420,10 @@ Current limitations (contributions welcome):
 
 - Swagger 2.0 must be converted to OpenAPI 3 first.
 - `$ref`s to *other files* are not resolved yet (local `#/...` refs are).
-- `pattern` constraints on strings are not used for generation.
 - Data lives in memory; it resets on restart.
 - Non-JSON bodies (XML, form data, file uploads) are accepted but not validated.
 
-Coming next: spec examples as hints, `pattern` support, external `$ref`s, `--watch`,
-`--persist`, and more country packs. Later: authentication simulation, scenarios, proxy
+Coming next: external `$ref`s, `--watch`, `--persist`, and more country packs. Later: authentication simulation, scenarios, proxy
 mode for partially built backends, record and replay, webhooks, a GitHub Action and an npm
 wrapper. See the full [roadmap](https://github.com/kashy96/api-mock-ai/blob/main/docs/roadmap.md).
 

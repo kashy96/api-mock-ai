@@ -19,12 +19,44 @@ Every operation in the spec gets one of these behaviours (shown by `api-mock-ai 
 
 Each value is chosen by looking at, in order:
 
-1. **Hard constraints**: `enum`, `const`, `format`, `minimum`/`maximum`,
+1. **Hard constraints**: `enum`, `const`, `pattern`, `format`, `minimum`/`maximum`,
    `minLength`/`maxLength`, `minItems`/`maxItems`, `uniqueItems`.
 2. **The field name**: `email`, `phone`, `city`, `price`, `createdAt`, `avatarUrl`,
    `status`, `description`, and many more.
 3. **The resource**: `name` means a person's name on `users`, a product name on `products`,
    a pet name on `pets`, a category name on `categories`, a company on `companies`.
+4. **The spec's own examples**, when nothing above applies (see below).
+
+### Patterns
+
+A string with a `pattern` always matches it. If the realistic value already matches (an
+email for `pattern: "@"`), it is kept; otherwise a new value is built from the regular
+expression itself, within `minLength`/`maxLength`:
+
+| Schema | Generated |
+|---|---|
+| `pattern: "^[A-Z]{3}-\\d{4}$"` | `KHI-2041`, `SZY-4177` |
+| `pattern: "^\\+92 3\\d{2} \\d{7}$"` | `+92 350 0806360` |
+| `pattern: "^PK\\d{2}[A-Z]{4}\\d{16}$"` | `PK90HXZM2585178128657070` |
+
+Character classes, groups, alternation and repetition are supported. Patterns that need
+lookarounds or backreferences can't be generated this way; those fields keep their normal
+value.
+
+### Examples as hints
+
+`example` (OpenAPI 3.0) and `examples` (OpenAPI 3.1 / JSON Schema) guide fields that the
+rules above can't place:
+
+| Schema | Generated |
+|---|---|
+| `examples: [draft, sent, paid]` | one of `draft`, `sent`, `paid` |
+| `example: INV-2041` | `HSR-3597`, `USC-1748`: same shape, new letters and digits |
+| `example: "Leave at the back door"` | the example itself |
+| `type: integer, example: 40` | numbers around 40 (20 to 60) |
+| `type: number, examples: [1.5, 4.5]` | numbers between 1.5 and 4.5 |
+
+Bounds still win: `example: 1000` with `maximum: 10` gives values up to 10.
 
 Inside one object, `firstName`, `lastName`, `fullName`, `username` and `email` describe the
 same person.

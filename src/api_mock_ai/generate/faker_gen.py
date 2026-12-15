@@ -2,10 +2,16 @@
 
 Values are chosen from three signals, in order of priority:
 
-1. Hard constraints in the schema (``enum``, ``const``, ``format``, min/max).
+1. Hard constraints in the schema (``enum``, ``const``, ``pattern``, ``format``,
+   min/max). A string that doesn't match its ``pattern`` is regenerated from the
+   regular expression itself.
 2. The field name (``email``, ``city``, ``price``, ``iban``, ``createdAt`` ...).
 3. The resource the field belongs to (``name`` of a *user* is a person's name,
    ``name`` of a *product* is a product name, ``name`` of a *bank* is a bank).
+4. The spec's own ``example`` / ``examples`` values, when nothing above applies:
+   a list of examples is used as a set of choices, a code-like example
+   (``INV-2041``) keeps its shape with new digits and letters, and numeric
+   examples set the range.
 
 Within one object, related fields stay consistent: ``firstName``, ``lastName``,
 ``email`` and ``username`` describe the same person, and ``bankName``, ``bic``
@@ -18,6 +24,7 @@ from __future__ import annotations
 import base64
 import random
 import re
+import string
 import unicodedata
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -27,6 +34,7 @@ from faker import Faker
 
 from api_mock_ai.errors import GenerationError
 from api_mock_ai.generate.locales import bank_details, pack_for, resolve_locale
+from api_mock_ai.generate.regex_gen import from_pattern, matches
 from api_mock_ai.spec.schema import flatten
 
 MAX_DEPTH = 6
@@ -201,7 +209,7 @@ class FakerGenerator:
         return low, high
 
     def _integer(self, schema: dict[str, Any], field: str) -> int:
-        low, high = self._range(_numeric_kind(field), (1, 1000))
+        low, high = self._range(_numeric_kind(field), _example_range(schema, (1, 1000)))
         low, high = _apply_bounds(schema, low, high, integer=True)
         value = self.random.randint(int(low), int(high))
         step = schema.get("multipleOf")
@@ -215,7 +223,7 @@ class FakerGenerator:
             return float(self.faker.latitude())
         if kind == "longitude":
             return float(self.faker.longitude())
-        low, high = self._range(kind, (0, 1000))
+        low, high = self._range(kind, _example_range(schema, (0, 1000)))
         low, high = _apply_bounds(schema, low, high, integer=False)
         decimals = 1 if kind == "rating" else 2
         return round(self.random.uniform(low, high), decimals)
@@ -231,16 +239,66 @@ class FakerGenerator:
     # ------------------------------------------------------------------ strings
 
     def _string(self, schema: dict[str, Any], field: str, hint: str, ctx: dict[str, Any]) -> str:
+        value = _fit_length(self._string_value(schema, field, hint, ctx), schema, self.faker)
+        pattern = schema.get("pattern")
+        if isinstance(pattern, str) and not matches(pattern, value):
+            # The pattern is a hard constraint: a realistic value that breaks it
+            # is replaced by one built from the regular expression.
+            min_length, max_length = schema.get("minLength"), schema.get("maxLength")
+            generated = from_pattern(
+                pattern,
+                self.random,
+                min_length=min_length if isinstance(min_length, int) else None,
+                max_length=max_length if isinstance(max_length, int) else None,
+            )
+            if generated is not None:
+                return generated
+        return value
+
+    def _string_value(
+        self, schema: dict[str, Any], field: str, hint: str, ctx: dict[str, Any]
+    ) -> str:
         if schema.get("format") == "email":
-            return _fit_length(self._person(ctx)["email"], schema, self.faker)
+            return self._person(ctx)["email"]
         if schema.get("format") in (None, "date") and _is_birth_date(_snake(field)):
             return self._birth_date()
         value = self._string_by_format(schema.get("format"), field)
         if value is None:
             value = self._string_by_name(_snake(field), hint, ctx)
         if value is None:
+            value = self._from_examples(schema)
+        if value is None:
             value = self._fallback_string(schema)
-        return _fit_length(value, schema, self.faker)
+        return value
+
+    def _from_examples(self, schema: dict[str, Any]) -> str | None:
+        """Use the spec's ``example``/``examples`` when no other signal applies."""
+        values = [
+            str(v)
+            for v in _examples(schema)
+            if isinstance(v, (str, int, float)) and not isinstance(v, bool)
+        ]
+        if not values:
+            return None
+        if len(values) > 1:
+            return self.random.choice(values)
+        value = values[0]
+        if _is_code_like(value):
+            return self._vary_like(value)
+        return value
+
+    def _vary_like(self, value: str) -> str:
+        """'INV-2041' -> 'KQT-7305': same shape, new digits and capital letters."""
+        out = []
+        for i, char in enumerate(value):
+            if char.isdigit() and char.isascii():
+                leading = char != "0" and (i == 0 or not value[i - 1].isdigit())
+                out.append(str(self.random.randint(1 if leading else 0, 9)))
+            elif char.isupper() and char.isascii():
+                out.append(self.random.choice(string.ascii_uppercase))
+            else:
+                out.append(char)  # lowercase words and punctuation are kept
+        return "".join(out)
 
     def _string_by_format(self, fmt: str | None, field: str) -> str | None:
         if not fmt:
@@ -667,6 +725,41 @@ def _apply_bounds(
         if low > high:
             high = low
     return low, high
+
+
+def _examples(schema: dict[str, Any]) -> list[Any]:
+    """``examples`` (JSON Schema / OpenAPI 3.1 list) or ``example`` (OpenAPI 3.0)."""
+    examples = schema.get("examples")
+    if isinstance(examples, list):
+        found = [value for value in examples if value is not None]
+        if found:
+            return found
+    example = schema.get("example")
+    return [] if example is None or isinstance(example, (dict, list)) else [example]
+
+
+def _example_range(schema: dict[str, Any], default: tuple[float, float]) -> tuple[float, float]:
+    """A number range around the schema's examples, or ``default`` if it has none."""
+    values = [
+        v for v in _examples(schema) if isinstance(v, (int, float)) and not isinstance(v, bool)
+    ]
+    if not values:
+        return default
+    low, high = min(values), max(values)
+    if low == high:
+        low, high = (low * 0.5, low * 1.5) if low else (0, 10)
+    return (min(low, high), max(low, high))
+
+
+def _is_code_like(value: str) -> bool:
+    """'INV-2041', 'PK-LHR-0042', 'user_17' -> True; 'Free text here' -> False."""
+    return (
+        0 < len(value) <= 64
+        and not any(char.isspace() for char in value)
+        and any(char.isdigit() for char in value)
+        and "://" not in value
+        and "@" not in value
+    )
 
 
 def _schema_type(schema: dict[str, Any]) -> str:

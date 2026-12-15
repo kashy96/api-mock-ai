@@ -59,7 +59,10 @@ are treated as lists.
 Resources are generated parents first, so children can be attached to existing parents.
 
 **Faker generator.** A value comes from schema constraints first, then the field name, then
-the resource name (see [Mocking behaviour](behaviour.md#generated-data)). Each object has a
+the resource name, then the spec's own examples (see
+[Mocking behaviour](behaviour.md#generated-data)). Strings with a `pattern` are checked
+against it and, if needed, rebuilt from the regular expression by a small generator
+(`generate/regex_gen.py`) that walks the pattern with Python's own regex parser. Each object has a
 small context, so person fields agree with each other. Recursion depth is limited, and deep
 optional fields are skipped, to keep responses readable.
 
